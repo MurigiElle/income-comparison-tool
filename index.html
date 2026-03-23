@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Global Income Comparison Tool</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      background: #1e293b;
+      padding: 25px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 500px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 8px;
+      border: none;
+      font-size: 16px;
+    }
+    button {
+      margin-top: 15px;
+      padding: 12px;
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      background: #22c55e;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .result {
+      margin-top: 20px;
+    }
+    canvas {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🌍 Income Comparison Tool (v2)</h2>
+
+    <label>Monthly Income (KES)</label>
+    <input type="number" id="income" placeholder="e.g. 100000">
+
+    <label>Household Size</label>
+    <input type="number" id="household" value="1">
+
+    <label>Compare With</label>
+    <select id="country">
+      <option value="kenya">Kenya</option>
+      <option value="usa">USA</option>
+      <option value="uk">UK</option>
+      <option value="india">India</option>
+    </select>
+
+    <button onclick="calculate()">See Where You Stand</button>
+
+    <div class="result" id="result"></div>
+
+    <canvas id="chart"></canvas>
+  </div>
+
+  <script>
+    let chart;
+
+    function calculate() {
+      let income = document.getElementById('income').value;
+      let household = document.getElementById('household').value;
+      let country = document.getElementById('country').value;
+
+      let adjustedIncome = income / household;
+
+      let kenyaClass = "";
+      if (adjustedIncome < 10000) kenyaClass = "Lower Class";
+      else if (adjustedIncome < 50000) kenyaClass = "Working Class";
+      else if (adjustedIncome < 150000) kenyaClass = "Lower Middle Class";
+      else if (adjustedIncome < 300000) kenyaClass = "Middle Class";
+      else if (adjustedIncome < 1000000) kenyaClass = "Upper Middle Class";
+      else kenyaClass = "Upper Class";
+
+      let globalPercent;
+      if (adjustedIncome < 30000) globalPercent = 50;
+      else if (adjustedIncome < 100000) globalPercent = 60;
+      else if (adjustedIncome < 300000) globalPercent = 80;
+      else if (adjustedIncome < 1000000) globalPercent = 90;
+      else globalPercent = 99;
+
+      let comparisonText = "";
+      if (country === "usa") comparisonText = "Much lower purchasing power vs USA";
+      if (country === "uk") comparisonText = "Lower than average UK income";
+      if (country === "india") comparisonText = "Higher than average India income";
+      if (country === "kenya") comparisonText = "Compared within Kenya";
+
+      document.getElementById('result').innerHTML = `
+        <p><strong>Adjusted Income:</strong> KES ${adjustedIncome.toFixed(0)}</p>
+        <p><strong>Kenya Class:</strong> ${kenyaClass}</p>
+        <p><strong>Global Percentile:</strong> Top ${100 - globalPercent}%</p>
+        <p><strong>Comparison Insight:</strong> ${comparisonText}</p>
+      `;
+
+      let data = {
+        labels: ['You', 'Global Average'],
+        datasets: [{
+          label: 'Income Comparison',
+          data: [adjustedIncome, 50000],
+        }]
+      };
+
+      if (chart) chart.destroy();
+
+      let ctx = document.getElementById('chart').getContext('2d');
+      chart = new Chart(ctx, {
+        type: 'bar',
+        data: data,
+      });
+    }
+  </script>
+</body>
+</html>
